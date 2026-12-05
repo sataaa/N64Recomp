@@ -590,6 +590,11 @@ struct recomp_context {
     // prologue. _target carries the rejected entry PC (interpreter + telemetry).
     uint32_t dispatch_entry_rejected;
     uint32_t dispatch_entry_rejected_target;
+    // Runtime address of the fragment a game hook is relocating. Hooks in a
+    // game's .toml may use it to resolve fragment-local addresses after the
+    // fragment is registered; it lives in the context so nested calls do not
+    // share a global.
+    uint32_t fragment_runtime_base;
 };
 
 // Asserts the FPR index is legal: either even, or any index once the context
