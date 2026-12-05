@@ -138,6 +138,17 @@ bool parse_section_relocs(N64Recomp::Context& context, const ELFIO::elfio& elf_f
                 return false;
             }
         }
+        else if (rel_symbol_section_index == ELFIO::SHN_ABS && section_out.relocatable &&
+                 (reloc_out.type == N64Recomp::RelocType::R_MIPS_HI16 || reloc_out.type == N64Recomp::RelocType::R_MIPS_LO16) &&
+                 static_cast<uint32_t>(rel_symbol_value) - section_out.ram_addr < 0x100000u) {
+            // A relocatable section whose bss the disassembly did not size (bss size 0) gets its
+            // bss symbols as absolute ones. A HI16/LO16 pair aimed inside the section's own
+            // 1 MiB window is relative to the section: emitted as absolute, it would keep
+            // pointing at the link address after the code was moved.
+            reloc_out.reference_symbol = false;
+            reloc_out.target_section = section_index;
+            rel_section_vram = section_out.ram_addr;
+        }
         else if (rel_symbol_section_index == ELFIO::SHN_ABS) {
             reloc_out.reference_symbol = false;
             reloc_out.target_section = N64Recomp::SectionAbsolute;
